@@ -1,0 +1,14 @@
+# Local build products and options
+*.exe
+*.pdb
+*.user
+*.suo
+*.ini
+*.log
+*.zip
+.vs/
+.vscode/
+bin/
+obj/
+Thumbs.db
+.DS_Store

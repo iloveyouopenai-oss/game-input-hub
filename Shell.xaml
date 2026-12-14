@@ -1,0 +1,277 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="游戏输入助手" WindowStyle="None" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Width="540" Height="664" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="14"
+        Background="#10151D" Foreground="#F3F7FC" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Mint" Color="#5AF0C3"/>
+  <SolidColorBrush x:Key="Muted" Color="#A1B1C5"/>
+  <Style x:Key="Action" TargetType="Button">
+   <Setter Property="Foreground" Value="#E0EAF6"/><Setter Property="Background" Value="#253341"/>
+   <Setter Property="BorderBrush" Value="#374757"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="11,4"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid>
+      <Border CornerRadius="9" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      </Border>
+      <Border x:Name="glow" CornerRadius="9" IsHitTestVisible="False"/>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="glow" Property="Background" Value="#15FFFFFF"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="glow" Property="BorderBrush" Value="#A1DEFF"/><Setter TargetName="glow" Property="BorderThickness" Value="1"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="glow" Property="Background" Value="#30000000"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Bare" TargetType="Button" BasedOn="{StaticResource Action}">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Foreground" Value="#B7C7D7"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style x:Key="Toggle" TargetType="ToggleButton">
+   <Setter Property="Width" Value="46"/><Setter Property="Height" Value="26"/>
+   <Setter Property="Background" Value="#425063"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ToggleButton">
+     <Border x:Name="rail" CornerRadius="14" Background="{TemplateBinding Background}" Padding="4">
+      <Ellipse x:Name="knob" Width="18" Height="18" HorizontalAlignment="Left" Fill="#E5EDF6"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="rail" Property="Background" Value="{StaticResource Mint}"/>
+       <Setter TargetName="knob" Property="Fill" Value="#0A382C"/>
+       <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+      </Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="knob" Property="Fill" Value="White"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="rail" Property="Opacity" Value="0.7"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Choice" TargetType="RadioButton">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#ABBDD0"/>
+   <Setter Property="FontSize" Value="13"/><Setter Property="Margin" Value="2,0"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="RadioButton">
+     <Border x:Name="box" Background="#252F3E" BorderThickness="1" BorderBrush="#2E3A4A" CornerRadius="7" Padding="8,6">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="BorderBrush" Value="#7E9DAB"/></Trigger>
+      <Trigger Property="IsChecked" Value="True">
+       <Setter TargetName="box" Property="BorderBrush" Value="#337564"/><Setter TargetName="box" Property="Background" Value="#183D37"/>
+       <Setter Property="Foreground" Value="{StaticResource Mint}"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Stroke" TargetType="Path">
+    <Setter Property="StrokeThickness" Value="1.7"/><Setter Property="StrokeLineJoin" Value="Round"/>
+    <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+    <Setter Property="CornerRadius" Value="15"/><Setter Property="Background" Value="#19212C"/>
+    <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#293544"/>
+  </Style>
+ </Window.Resources>
+ <Border Background="#10151D" BorderBrush="#36424F" BorderThickness="1" x:Name="Outer">
+  <Grid x:Name="Screen" Width="538" Height="662" Margin="0">
+   <Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition Height="*"/><RowDefinition Height="65"/></Grid.RowDefinitions>
+   <Grid x:Name="TitleBar" Background="Transparent" Margin="10,0">
+    <StackPanel Orientation="Horizontal" Margin="11,0,0,0" VerticalAlignment="Center">
+     <Viewbox Width="30" Height="26"><Canvas Width="84" Height="62">
+      <Path Fill="{StaticResource Mint}" Data="M2,45 C7,17 9,-1 29,5 Q42,9 55,5 C75,-1 77,17 82,45 C86,66 70,65 57,50 H27 C14,65 -2,66 2,45 Z"/>
+      <Path Stroke="#10151D" StrokeThickness="6" Data="M15 26H38 M26.5 14.5V37.5"/>
+      <Ellipse Fill="#10151D" Width="10" Height="10" Canvas.Left="48" Canvas.Top="26"/><Ellipse Fill="#10151D" Width="10" Height="10" Canvas.Left="59" Canvas.Top="15"/>
+     </Canvas></Viewbox>
+     <TextBlock x:Name="AppTitle" Text="游戏输入助手" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="11,0,0,1"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Height="34">
+     <Button x:Name="Language" Style="{StaticResource Bare}" Width="46" FontSize="13" Foreground="{StaticResource Mint}" Padding="2,2" Content="EN"/>
+     <Button x:Name="Settings" Style="{StaticResource Bare}" Padding="9,3" AutomationProperties.Name="设置与测试">
+      <StackPanel Orientation="Horizontal">
+       <Path x:Name="Gear" Style="{StaticResource Stroke}" Stroke="#B7C7D7" StrokeThickness="1.4" Margin="0,0,7,0" VerticalAlignment="Center" Data="M1 4H4 M8 4H16 M1 12H9 M13 12H16 M4 4A2 2 0 1 0 8 4A2 2 0 1 0 4 4 M9 12A2 2 0 1 0 13 12A2 2 0 1 0 9 12"/>
+       <TextBlock x:Name="SettingsTitle" VerticalAlignment="Center" Text="设置与测试"/>
+      </StackPanel>
+     </Button>
+     <Rectangle Width="1" Height="15" Fill="#344150" Margin="8,0"/>
+     <Button x:Name="Min" Width="36" ToolTip="最小化到托盘" AutomationProperties.Name="最小化" Style="{StaticResource Bare}">
+      <Path Stroke="#CBD6E1" StrokeThickness="1.5" Data="M0 5 H12"/>
+     </Button>
+     <Button x:Name="Quit" Width="36" ToolTip="退出并还原" AutomationProperties.Name="退出" Style="{StaticResource Bare}">
+      <Path Stroke="#CBD6E1" StrokeThickness="1.5" Data="M1 1L12 12 M12 1L1 12"/>
+     </Button>
+    </StackPanel>
+   </Grid>
+   <StackPanel x:Name="Home" Grid.Row="1" Margin="21,1,21,0">
+    <Border CornerRadius="16" BorderBrush="#31545A" BorderThickness="1" Height="164">
+     <Border.Background>
+       <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+        <GradientStop Offset="0" Color="#182832"/><GradientStop Offset="0.48" Color="#173037"/><GradientStop Offset="1" Color="#17463F"/>
+       </LinearGradientBrush>
+     </Border.Background>
+     <Grid ClipToBounds="True">
+      <Canvas HorizontalAlignment="Right" Width="216" Height="100" VerticalAlignment="Top" IsHitTestVisible="False">
+       <Path Stroke="#205DFBD0" Data="M13 84L84 13 M0 69L45 24 M26 94L40 80 M150 93L209 34 M172 96L205 63"/>
+       <Path Stroke="#3867EAC6" StrokeThickness="1.4" Data="M46 58h10 M51 53v10 M165 33h9 M169.5 28.5v9 M187 63H193 M190 60V66"/>
+       <Path Stroke="#3A79FAD7" StrokeDashArray="1 5" StrokeThickness="1.5" Data="M29 83 Q79 -10 176 20"/>
+       <Ellipse Fill="#6182E8D3" Width="4" Height="4" Canvas.Left="59" Canvas.Top="26"/>
+       <Ellipse Fill="#6182E8D3" Width="4" Height="4" Canvas.Left="153" Canvas.Top="80"/>
+       <Canvas Canvas.Left="64" Canvas.Top="14" Width="94" Height="72" RenderTransformOrigin="0.5,0.5">
+        <Canvas.RenderTransform><RotateTransform Angle="-12"/></Canvas.RenderTransform>
+        <Path Fill="#103C39" Stroke="#429F90" StrokeThickness="2.3" Data="M2 52 C7 17 10 6 30 10 Q47 14 64 10 C84 6 87 17 92 52 C96 75 80 76 66 56 H28 C14 76 -2 75 2 52Z"/>
+        <Path Stroke="#87F6D5" StrokeThickness="2.4" Fill="#1D5B51" Data="M2 47 C7 12 10 1 30 5 Q47 9 64 5 C84 1 87 12 92 47 C96 70 80 71 66 51 H28 C14 71 -2 70 2 47Z"/>
+        <Path Stroke="#92FBE1" StrokeThickness="5.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M17 26H33 M25 18V34"/>
+        <Path Stroke="#83E8CA" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M40 18H44 M50 18H54"/>
+        <Path Fill="#AEFFEA" Data="M60 26 A3 3 0 1 1 54 26 A3 3 0 1 1 60 26 M78 26 A3 3 0 1 1 72 26 A3 3 0 1 1 78 26 M69 17 A3 3 0 1 1 63 17 A3 3 0 1 1 69 17 M69 35 A3 3 0 1 1 63 35 A3 3 0 1 1 69 35"/>
+        <Path Stroke="#69CCB1" StrokeThickness="1.7" Fill="#16443E" Data="M43 39 A5 5 0 1 1 33 39 A5 5 0 1 1 43 39 M60 39 A5 5 0 1 1 50 39 A5 5 0 1 1 60 39"/>
+       </Canvas>
+      </Canvas>
+      <StackPanel Margin="20,19,20,18">
+       <StackPanel Orientation="Horizontal" Height="34">
+        <TextBlock x:Name="GameMode" Text="游戏模式" FontWeight="Bold" FontSize="24" VerticalAlignment="Center"/>
+        <Border x:Name="Pill" CornerRadius="12" Background="#334850" Margin="12,0,0,0" VerticalAlignment="Center" Padding="10,3">
+         <StackPanel Orientation="Horizontal">
+          <Ellipse x:Name="Dot" Fill="#B8C9D1" VerticalAlignment="Center" Width="7" Height="7" Margin="0,0,6,0"/>
+          <TextBlock x:Name="State" Text="待机" Foreground="#CEDBE4" FontSize="12" VerticalAlignment="Center"/>
+         </StackPanel>
+        </Border>
+       </StackPanel>
+       <TextBlock x:Name="HeroHint" Text="开启后对所有窗口生效，退出时自动还原" FontSize="13" Margin="0,7,0,0" Foreground="#ABC9C8"/>
+      </StackPanel>
+      <Grid Height="44" Margin="20,0,20,19" VerticalAlignment="Bottom">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <Button x:Name="All" Style="{StaticResource Action}" BorderThickness="0" Background="{StaticResource Mint}" Foreground="#092D24" FontSize="16" FontWeight="Bold" AutomationProperties.Name="一键全开">
+        <StackPanel Orientation="Horizontal"><Path Data="M10 0L1 11H8L6 20L17 8H10Z" Fill="#0A3A2B" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock x:Name="AllLabel" Text="一键全开"/></StackPanel>
+       </Button>
+       <Button x:Name="None" Grid.Column="2" Background="#233D43" BorderBrush="#446067" Style="{StaticResource Action}" FontWeight="SemiBold" FontSize="15" Content="全部关闭"/>
+      </Grid>
+     </Grid>
+    </Border>
+    <Grid Height="56">
+     <TextBlock x:Name="Controls" Text="独立开关" VerticalAlignment="Center" FontSize="16" FontWeight="Bold" Margin="2,3,0,0"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,3,0">
+      <TextBlock x:Name="Count" Text="已开启 0 / 4" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,0,10,0"/>
+      <Border Width="9" Height="6" CornerRadius="2" Margin="2,0,0,0" x:Name="Bar0" Background="#354151"/><Border Width="9" Height="6" CornerRadius="2" Margin="2,0,0,0" x:Name="Bar1" Background="#354151"/><Border Width="9" Height="6" CornerRadius="2" Margin="2,0,0,0" x:Name="Bar2" Background="#354151"/><Border Width="9" Height="6" CornerRadius="2" Margin="2,0,0,0" x:Name="Bar3" Background="#354151"/>
+     </StackPanel>
+    </Grid>
+    <Border Style="{StaticResource Card}">
+     <StackPanel Margin="18,1">
+      <Grid Height="76">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+       <Border Background="#203C3C" CornerRadius="12" Width="42" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Style="{StaticResource Stroke}" Stroke="#69E7C3" Data="M5 4H19 Q22 4 22 7 V17 Q22 20 19 20H5 Q2 20 2 17V7Q2 4 5 4Z M6 8H6.4 M10 8H10.4 M14 8H14.4 M18 8H18.4 M6 12H6.4 M10 12H10.4 M14 12H14.4 M18 12H18.4 M8 16H16"/></Canvas></Border>
+       <StackPanel VerticalAlignment="Center" Grid.Column="1" Margin="0,0,4,0">
+        <TextBlock x:Name="EnglishLabel" Text="锁定英文输入" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="EnglishInfo" Text="锁定美式英语，防止输入法弹出" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+       <ToggleButton Grid.Column="2" x:Name="English" HorizontalAlignment="Right" Style="{StaticResource Toggle}" AutomationProperties.Name="锁定英文输入" ToolTip="锁定英文输入"/>
+      </Grid>
+      <Rectangle Height="1" Fill="#2A3543" Margin="56,0,0,0"/>
+      <Grid Height="76">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+       <Border Background="#22374F" CornerRadius="12" Width="42" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Style="{StaticResource Stroke}" Stroke="#80BCFF" Data="M5 9C5 -0.5 19 -0.5 19 9V15C19 24.5 5 24.5 5 15Z M12 2V11 M5 11H19 M2 9V14"/><Path Fill="#80BCFF" Data="M7 9Q7 5 10 4V9Z"/></Canvas></Border>
+       <StackPanel VerticalAlignment="Center" Grid.Column="1" Margin="0,0,4,0">
+        <TextBlock x:Name="ClickLabel" Text="鼠标侧键连点" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="ClickInfo" Text="按住任一侧键，左键每秒点击 15 次" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+       <ToggleButton Grid.Column="2" x:Name="Click" HorizontalAlignment="Right" Style="{StaticResource Toggle}" AutomationProperties.Name="鼠标侧键连点" ToolTip="鼠标侧键连点"/>
+      </Grid>
+      <Rectangle Height="1" Fill="#2A3543" Margin="56,0,0,0"/>
+      <Grid Height="76">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+       <Border Background="#352F49" CornerRadius="12" Width="42" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Style="{StaticResource Stroke}" Stroke="#C0ABFF" Data="M12 2.5L22 13H17V18H7V13H2Z M7 21.5H17"/></Canvas></Border>
+       <StackPanel VerticalAlignment="Center" Grid.Column="1" Margin="0,0,4,0">
+        <TextBlock x:Name="ShiftLabel" Text="禁用粘滞键提示" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="ShiftInfo" Text="连按 5 次 Shift 不弹窗，保留正常按键" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+       <ToggleButton Grid.Column="2" x:Name="Shift" HorizontalAlignment="Right" Style="{StaticResource Toggle}" AutomationProperties.Name="禁用粘滞键提示" ToolTip="禁用粘滞键提示"/>
+      </Grid>
+      <Rectangle Height="1" Fill="#2A3543" Margin="56,0,0,0"/>
+      <Grid Height="76">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="*"/><ColumnDefinition Width="54"/></Grid.ColumnDefinitions>
+       <Border Background="#403527" CornerRadius="12" Width="42" Height="42" HorizontalAlignment="Left" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Fill="#FFCA7E" Data="M2.5 4L10.5 2.9V11H2.5Z M12.5 2.7L21.5 1.5V11H12.5Z M2.5 13H10.5V21.1L2.5 20Z M12.5 13H21.5V22.5L12.5 21.3Z"/></Canvas></Border>
+       <StackPanel VerticalAlignment="Center" Grid.Column="1" Margin="0,0,4,0">
+        <TextBlock x:Name="WinLabel" Text="屏蔽 Windows 键" FontSize="15" FontWeight="SemiBold"/>
+        <TextBlock x:Name="WinInfo" Text="拦截左右 Win 键及其常用组合键" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+       </StackPanel>
+       <ToggleButton Grid.Column="2" x:Name="Win" HorizontalAlignment="Right" Style="{StaticResource Toggle}" AutomationProperties.Name="屏蔽 Windows 键" ToolTip="屏蔽 Windows 键"/>
+      </Grid>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+   <StackPanel x:Name="Options" Visibility="Collapsed" Grid.Row="1" Margin="21,0,21,0">
+    <Grid Height="42">
+     <TextBlock FontSize="18" FontWeight="Bold" x:Name="OptionsLabel" Text="连点与快捷键" VerticalAlignment="Center"/>
+     <Button x:Name="Defaults" HorizontalAlignment="Right" Style="{StaticResource Bare}" Content="恢复默认设置" Height="32" Padding="8,3"/>
+    </Grid>
+    <Border Style="{StaticResource Card}" Padding="17,6">
+     <StackPanel>
+      <Grid Height="51"><TextBlock x:Name="TriggerLabel" Text="触发侧键" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><RadioButton x:Name="Side0" Style="{StaticResource Choice}" GroupName="Side" Width="102" Content="任一侧键"/><RadioButton x:Name="Side1" Style="{StaticResource Choice}" GroupName="Side" Width="102" Content="侧键 1 · 后退"/><RadioButton x:Name="Side2" Style="{StaticResource Choice}" GroupName="Side" Width="102" Content="侧键 2 · 前进"/></StackPanel></Grid>
+      <Grid Height="51"><TextBlock x:Name="ModeLabel" Text="连点方式" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><RadioButton x:Name="Way0" Style="{StaticResource Choice}" GroupName="Way" Width="155" Content="按住连点"/><RadioButton x:Name="Way1" Style="{StaticResource Choice}" GroupName="Way" Width="155" Content="按一下开 / 关"/></StackPanel></Grid>
+      <Grid Height="51"><TextBlock x:Name="SpeedLabel" Text="每秒点击次数" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+       <Button x:Name="Slower" Style="{StaticResource Action}" Content="−" FontSize="17" Height="32" Width="38" Padding="1" AutomationProperties.Name="降低连点速度"/>
+       <Slider x:Name="Speed" Foreground="{StaticResource Mint}" Minimum="5" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" Width="159" Margin="9,0" Value="15" VerticalAlignment="Center" AutomationProperties.Name="每秒点击次数"/>
+       <Button x:Name="Faster" Style="{StaticResource Action}" Content="+" FontSize="17" Height="32" Width="38" Padding="1" AutomationProperties.Name="提高连点速度"/>
+       <TextBlock x:Name="SpeedNum" Width="61" FontWeight="Bold" Foreground="{StaticResource Mint}" Text="15 次" FontSize="15" TextAlignment="Right" VerticalAlignment="Center" Margin="1,0,3,0"/>
+      </StackPanel></Grid>
+      <Grid Height="51"><TextBlock x:Name="ShortcutLabel" Text="暂停 / 恢复" VerticalAlignment="Center"/><StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"><RadioButton x:Name="Key0" Style="{StaticResource Choice}" GroupName="Key" Width="49" Content="F6"/><RadioButton x:Name="Key1" Style="{StaticResource Choice}" GroupName="Key" Width="49" Content="F7"/><RadioButton x:Name="Key2" Style="{StaticResource Choice}" GroupName="Key" Width="49" Content="F8"/><RadioButton x:Name="Key3" Style="{StaticResource Choice}" GroupName="Key" Width="49" Content="F9"/><RadioButton x:Name="Key4" Style="{StaticResource Choice}" GroupName="Key" Width="49" Content="F10"/><RadioButton x:Name="Key5" Style="{StaticResource Choice}" GroupName="Key" Width="49" Content="关闭"/></StackPanel></Grid>
+      <Grid Height="48">
+       <TextBlock VerticalAlignment="Center" x:Name="SoundLabel" Text="切换提示音"/>
+       <ToggleButton x:Name="Sound" Style="{StaticResource Toggle}" HorizontalAlignment="Left" Margin="100,0,0,0" AutomationProperties.Name="切换提示音"/>
+       <TextBlock VerticalAlignment="Center" x:Name="PinLabel" Text="窗口置顶" HorizontalAlignment="Right" Margin="0,0,68,0"/>
+       <ToggleButton x:Name="Pin" Style="{StaticResource Toggle}" HorizontalAlignment="Right" Margin="0,0,3,0" AutomationProperties.Name="窗口置顶"/>
+      </Grid>
+     </StackPanel>
+    </Border>
+    <Grid Height="48">
+     <TextBlock FontWeight="Bold" FontSize="16" x:Name="TestLabel" Text="输入测试" VerticalAlignment="Center"/>
+     <Button x:Name="TestSwitch" Height="32" Style="{StaticResource Action}" HorizontalAlignment="Right" FontSize="13" Content="开启连点"/>
+    </Grid>
+    <Border Style="{StaticResource Card}" Padding="15,13">
+     <StackPanel>
+      <Border x:Name="TestPad" CornerRadius="10" Background="#183633" BorderBrush="#306457" BorderThickness="1" Height="71" Cursor="Cross">
+       <Grid Margin="14,0">
+        <StackPanel VerticalAlignment="Center">
+         <TextBlock FontSize="14" Foreground="#B2FBE7" FontWeight="SemiBold" x:Name="PadLabel" Text="连点测试区"/>
+         <TextBlock x:Name="TestHelp" Text="开启连点后，在这里按住侧键" Foreground="#96BDB4" Margin="0,4,0,0" FontSize="12"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+         <TextBlock x:Name="Rate" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="28" Foreground="{StaticResource Mint}" Text="0"/>
+         <TextBlock Foreground="#96BDB4" FontSize="13" x:Name="RateLabel" Text=" 次 / 秒" VerticalAlignment="Center"/>
+        </StackPanel>
+       </Grid>
+      </Border>
+      <Grid Height="36" Margin="0,11,0,0">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="175"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+       <TextBlock x:Name="Layout" Text="当前 · 美式英语" Foreground="{StaticResource Muted}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis"/>
+       <Border Grid.Column="1" BorderBrush="#364557" BorderThickness="1" Background="#111922" CornerRadius="7" Padding="10,0">
+        <Grid>
+         <TextBox x:Name="Typing" Background="Transparent" CaretBrush="White" BorderThickness="0" VerticalContentAlignment="Center" Foreground="White" MaxLength="120" AutomationProperties.Name="输入法测试框"/>
+         <TextBlock x:Name="Placeholder" IsHitTestVisible="False" Text="在这里打字测试输入法" VerticalAlignment="Center" Foreground="#849AB1" FontSize="13"/>
+        </Grid>
+       </Border>
+      </Grid>
+     </StackPanel>
+    </Border>
+    <TextBlock x:Name="OptionsHint" Text="设置自动保存。切换窗口会停止当前连点。" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Center" Margin="4,10,0,0"/>
+   </StackPanel>
+   <Grid Grid.Row="2" Margin="21,0,21,0">
+    <Button x:Name="Pause" Height="36" Style="{StaticResource Bare}" HorizontalAlignment="Left" Padding="2,2,8,2" AutomationProperties.Name="暂停或恢复">
+     <StackPanel Orientation="Horizontal">
+      <Border CornerRadius="5" Background="#212D39" BorderBrush="#3B4B5B" BorderThickness="1" Padding="8,2" Margin="0,0,9,0" x:Name="KeyCap"><TextBlock Text="F8" x:Name="HotKey" FontFamily="Segoe UI" FontWeight="Bold" Foreground="#DAE9F5" FontSize="13"/></Border>
+      <TextBlock x:Name="PauseText" Text="暂停 / 恢复" VerticalAlignment="Center"/>
+     </StackPanel>
+    </Button>
+    <TextBlock Text="最小化到托盘  ·  关闭即还原" x:Name="Footer" Foreground="#92A4B7" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,2,0"/>
+   </Grid>
+   <Border Grid.Row="2" Background="#452D22" CornerRadius="8" BorderBrush="#86553A" BorderThickness="1" Margin="20,5,20,7" Visibility="Collapsed" x:Name="Alert" Cursor="Hand">
+    <TextBlock x:Name="Warning" Foreground="#FFDAA5" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Margin="11,0"/>
+   </Border>
+  </Grid>
+ </Border>
+</Window>
